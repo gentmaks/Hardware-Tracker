@@ -1,0 +1,1139 @@
+{
+  "description": "Curated hardware interview question bank. Fields: title, cluster, concepts[], difficulty, notes.",
+  "questions": [
+    {
+      "title": "What is metastability and how does it manifest in a design?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Metastability", "Flip-Flops", "Clock Domain Crossing"],
+      "difficulty": "easy",
+      "notes": "A flip-flop capturing data too close to the clock edge can enter an intermediate voltage state that persists for an indeterminate time before resolving randomly. Manifests as glitches, wrong sampled values, or downstream logic seeing inconsistent data. Mitigate with synchronizers."
+    },
+    {
+      "title": "Explain how a two-flop synchronizer works and when it fails.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Metastability", "Clock Domain Crossing", "Synchronizers"],
+      "difficulty": "easy",
+      "notes": "First FF may go metastable on an async edge; the second gives it nearly one full period to resolve before sampling. MTBF depends on resolution time constant and clock frequency. It cannot pass multi-bit buses safely and still has finite failure probability per crossing event."
+    },
+    {
+      "title": "Why can't you synchronize a multi-bit bus with two-flop syncs on each bit?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Clock Domain Crossing", "Handshake", "Async FIFO"],
+      "difficulty": "medium",
+      "notes": "Bits skew independently through their synchronizers, so the destination can capture a mix of old/new bits (coherency violation). Use a Gray-code counter (only for power-of-2 FIFOs), a handshake with data held stable, or an async FIFO instead."
+    },
+    {
+      "title": "What is setup time vs hold time violation?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Setup Time", "Hold Time", "Static Timing Analysis"],
+      "difficulty": "easy",
+      "notes": "Setup violation: data arrives too late before the capture edge — fixed by slowing clock, pipelining, or logic optimization. Hold violation: data changes too soon after the edge — fixed by adding delay buffers; hold violations are functional failures independent of frequency and cannot be fixed by slowing down."
+    },
+    {
+      "title": "How do you calculate maximum clock frequency from a timing path?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Setup Time", "Static Timing Analysis", "Timing Closure"],
+      "difficulty": "easy",
+      "notes": "Fmax = 1 / (t_clk-q + t_comb_max + t_setup - t_skew). Walk through each term and mention clock uncertainty/jitter adds margin. Be ready to compute it from a gate-level delay table."
+    },
+    {
+      "title": "What is clock skew and what are its effects?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Clock Skew", "Static Timing Analysis"],
+      "difficulty": "easy",
+      "notes": "Difference in arrival of the same clock edge at two FFs. Positive (capture later) helps setup, hurts hold. Large uncontrolled skew causes both violation types; CTS balances skew within a domain."
+    },
+    {
+      "title": "Explain clock jitter vs clock skew.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Jitter", "Clock Skew", "PLL"],
+      "difficulty": "medium",
+      "notes": "Skew is a static spatial offset between clock arrivals; jitter is temporal variation of edges (cycle-to-cycle, TIE). Jitter eats into timing budget as uncertainty; PLLs reduce reference jitter but add some of their own."
+    },
+    {
+      "title": "Design a pulse synchronizer to pass a single-cycle pulse between clock domains.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Clock Domain Crossing", "Handshake", "Synchronizers"],
+      "difficulty": "medium",
+      "notes": "Toggle approach: convert the pulse into a level toggle in the source domain, 2-FF sync the toggle bit, then regenerate a pulse with an XOR of the synchronized bit and its registered copy. Guarantees no pulse is lost if pulses are spaced at least 2 src cycles apart."
+    },
+    {
+      "title": "How does an asynchronous FIFO work? Walk through pointer management.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Async FIFO", "Gray Code", "FIFO"],
+      "difficulty": "hard",
+      "notes": "Dual-port RAM with read/write pointers synchronized to opposite domains via 2FF syncs. Pointers are converted to Gray code so only one bit flips per increment, making multi-bit sync safe. Full = write pointer catches read (MSW inverted comparison); empty = read catches write. Power-of-2 depth required."
+    },
+    {
+      "title": "Why do Gray codes help with CDC? What's the limitation?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Gray Code", "Clock Domain Crossing"],
+      "difficulty": "medium",
+      "notes": "Only one bit changes per increment, so even if a transitioning bit samples metastably, the value seen is either old or new — never garbage in-between. Limitation: only valid for counters that step ±1 sequentially, hence power-of-two async FIFOs only."
+    },
+    {
+      "title": "What happens if reset assertion is synchronous to a different clock domain?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Reset Strategy", "Clock Domain Crossing"],
+      "difficulty": "hard",
+      "notes": "Reset deassertion must be synchronized per-domain (reset synchronizer) else recovery/removal violations cause some FFs to leave reset on different cycles — functional corruption. Discuss async assert / sync deassert methodology."
+    },
+    {
+      "title": "Compare synchronous vs asynchronous reset.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Reset Strategy", "Flip-Flops"],
+      "difficulty": "medium",
+      "notes": "Sync reset: glitch-immune, smaller area in some libs, but needs an active clock and creates setup pressure. Async reset: works without clock, immediate, but release must be synchronized and is glitch-sensitive. Standard practice: async assert, synchronized deassert."
+    },
+    {
+      "title": "What is recovery and removal time?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Reset Strategy", "Static Timing Analysis"],
+      "difficulty": "medium",
+      "notes": "Recovery: async reset must be deasserted at least this long BEFORE the active clock edge. Removal: must stay asserted at least this long AFTER the edge. Violations cause metastability exactly like data setup/hold on the reset pin."
+    },
+    {
+      "title": "How would you debug an intermittent failure that only appears at certain temperatures?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Debugging", "Timing Closure", "Silicon Validation"],
+      "difficulty": "hard",
+      "notes": "Temperature shifts cell delays (slow corner = hot+low Vdd for wires/cells tradeoffs) → suspect marginal setup paths, hold paths (fast corner cold), or analog behavior. Approach: STA corners analysis, shmoo plots, scan-chain failure isolation, focus on paths without margin. Also consider CDC issues masked by fast simulation models."
+    },
+    {
+      "title": "What is OCV / AOCV and why does it matter?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Static Timing Analysis", "Variation"],
+      "difficulty": "hard",
+      "notes": "On-Chip Variation accounts for per-die process variance: launch/capture cells and datapath can differ from nominal. Setup uses slow-launch/fast-capture derating; hold the reverse. AOCV scales derating with path depth/distance since variations average out over many stages."
+    },
+    {
+      "title": "Explain latch-based time borrowing.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Latches", "Timing Closure"],
+      "difficulty": "hard",
+      "notes": "Level-sensitive latches are transparent for half a cycle, so a late signal can 'borrow' time into the transparent phase without failing. Useful in high-speed pipelines (pulse latches); complicates STA which must model borrowing limits."
+    },
+    {
+      "title": "What causes glitches in combinational logic and how do you prevent them propagating?",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["Glitches", "Combinational Logic"],
+      "difficulty": "easy",
+      "notes": "Unequal path delays converging at a gate cause transient wrong values (hazard). Prevent by registering outputs, using Gray-coded inputs for multi-bit transitions, or hazard-free cover in K-maps (two-level logic). Glitches matter for clock gating, async inputs, and chip-selects."
+    },
+    {
+      "title": "Design a sequence detector for 1011 using a Mealy machine (overlapping allowed).",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["FSM", "Sequence Detector"],
+      "difficulty": "medium",
+      "notes": "States track progress S0..S3 (matched 1,10,101). On input 1 in S3 output z=1 and go to S2 (overlap reuses trailing '01'→ actually trailing '11'? walk through carefully). Show Mealy output depends on state+input; contrast Moore needing 5 states. Draw the state diagram and code it in the interview."
+    },
+    {
+      "title": "Mealy vs Moore FSM — trade-offs?",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["FSM"],
+      "difficulty": "easy",
+      "notes": "Mealy: outputs depend on state+input, fewer states, reacts in same cycle, but outputs can glitch. Moore: outputs depend on state only, glitch-free, aligned with clock, more states. Registered Mealy output is a common middle ground."
+    },
+    {
+      "title": "How do you encode FSM states and why does it matter?",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["FSM", "Synthesis"],
+      "difficulty": "medium",
+      "notes": "Binary: fewest FFs, more next-state logic. One-hot: one FF per state, fast/simple decode, preferred in FPGAs (rich FFs). Gray: low switching, useful for low-power. Modern synthesis re-encodes automatically unless told not to."
+    },
+    {
+      "title": "Build a parameterized shift register with synchronous load in Verilog.",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Shift Register", "RTL Coding"],
+      "difficulty": "easy",
+      "notes": "always @(posedge clk): if (load) q <= d; else q <= {q[N-2:0], sin}; Discuss parameter N, reset choice, and why non-blocking assignment matters here."
+    },
+    {
+      "title": "Blocking vs non-blocking assignments — when do you use each?",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Blocking vs Non-blocking", "RTL Coding"],
+      "difficulty": "easy",
+      "notes": "Non-blocking (<=) for sequential always blocks modeling flip-flops — evaluates RHS first, avoids order-dependence. Blocking (=) for combinational always blocks where procedural order mimics netlist. Mixing them in one block is a classic bug source; explain the delta-cycle semantics."
+    },
+    {
+      "title": "What's the difference between wire, reg, logic in Verilog/SystemVerilog?",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Data Types", "RTL Coding"],
+      "difficulty": "easy",
+      "notes": "wire: continuous-assignment net, multiple drivers OK (resolution). reg: variable assigned in procedural blocks. SV logic: merges both for single-driver signals, catches accidental multiple drivers at compile time. Mention packed/unpacked arrays and 4-state vs 2-state (bit/int vs logic)."
+    },
+    {
+      "title": "Explain the difference between $display, $monitor, $strobe and $write.",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Simulation Semantics"],
+      "difficulty": "medium",
+      "notes": "$display prints immediately at execution; $write omits newline; $strobe defers to end of time-step showing final stable values; $monitor prints whenever any arg changes (one instance only). Knowing scheduling regions ($strobe in postponent region) shows simulator maturity."
+    },
+    {
+      "title": "What are the Verilog simulation regions / stratum scheduling?",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Simulation Semantics", "Race Conditions"],
+      "difficulty": "hard",
+      "notes": "Active → Inactive → NBA → Observe → Reactive → Postponed. Blocking assigns in Active, NBA updates scheduled in NBA region — that separation prevents most RTL races. Understand why reading a signal written by NBA in same block sees old value."
+    },
+    {
+      "title": "Write a Verilog module for an N-bit ripple carry adder and estimate its critical path.",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Adders", "Arithmetic Circuits"],
+      "difficulty": "easy",
+      "notes": "Chain of full adders: carry ripples through N stages → delay ~N·t_carry. Then discuss faster alternatives: carry-lookahead (O(log N) groups), carry-select, Kogge-Stone prefix trees."
+    },
+    {
+      "title": "How does a carry-lookahead adder achieve speedup?",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["Adders", "Arithmetic Circuits"],
+      "difficulty": "medium",
+      "notes": "Compute generate g=a·b and propagate p=a^b per bit, then group-level G/P in a tree so carries are derived in O(log N) gate levels instead of rippling. Trade-off: area/fanout grows. Sketch 4-bit CLA equations."
+    },
+    {
+      "title": "Design a priority encoder in Verilog.",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Encoders", "RTL Coding"],
+      "difficulty": "easy",
+      "notes": "Use casez or nested if-else (priority semantics); show both and note synthesis differences. Discuss valid flag output and X-handling pitfalls with casez patterns."
+    },
+    {
+      "title": "Implement a circular buffer pointer in RTL without division/modulo.",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["Counters", "RTL Coding", "FIFO"],
+      "difficulty": "medium",
+      "notes": "Power-of-2 sizes let wrap = pointer[N-1:0] natural truncation; arbitrary sizes need compare-and-reset logic. Tie into FIFO full/empty generation and Gray-code usage."
+    },
+    {
+      "title": "What is the difference between == and === in Verilog?",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Data Types", "Simulation Semantics"],
+      "difficulty": "easy",
+      "notes": "== treats X/Z as unknown → result X; === compares literally including X/Z bits → 1-bit 0/1 result. Use === in testbenches/assertions, == in synthesizable comparisons. Same for != vs !==."
+    },
+    {
+      "title": "Explain signed arithmetic pitfalls in Verilog.",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Data Types", "Arithmetic Circuits"],
+      "difficulty": "medium",
+      "notes": "Expression signedness follows operands: mixing unsigned makes whole expression unsigned; concatenation and part-select results are unsigned; integer literals are signed 32-bit. Show a case where a+b sign-extends wrongly and how $signed()/type casting fixes it."
+    },
+    {
+      "title": "What does `generate` construct give you? Give an example.",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["Generate Blocks", "RTL Coding"],
+      "difficulty": "easy",
+      "notes": "Elaboration-time loops/conditionals instantiating repeated or optional hardware: genvar for-loop building N adder slices, if-generate selecting implementations per parameter. Contrast with runtime muxing."
+    },
+    {
+      "title": "How does casex differ from casez, and why should you avoid casex?",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["RTL Coding"],
+      "difficulty": "medium",
+      "notes": "casez treats ?/z bits as don't-care; casex additionally treats x — meaning real X bugs get silently matched. Prefer casez with explicit ? patterns or SV unique/priority case with lint checks."
+    },
+    {
+      "title": "What are always_comb / always_ff / always_latch and why were they introduced?",
+      "cluster": "Verilog & SystemVerilog",
+      "concepts": ["SystemVerilog", "RTL Coding"],
+      "difficulty": "easy",
+      "notes": "Intent-declared procedural blocks letting tools check correctness: always_comb errors on missing sensitivity/latch inference, always_ff requires edge sensitivity and disallows blocking-to-same-var misuse. They document designer intent and improve lint quality."
+    },
+    {
+      "title": "Explain interface vs modport in SystemVerilog verification context.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Interfaces", "SystemVerilog"],
+      "difficulty": "medium",
+      "notes": "Interface bundles related signals with connectivity declared once; modports expose directional views (driver sees outputs, monitor all inputs) enforcing directionality per role. Clocking blocks inside interfaces add sample/drive skews for race-free TB design."
+    },
+    {
+      "title": "What is a clocking block and why does verification need it?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Clocking Blocks", "Race Conditions"],
+      "difficulty": "medium",
+      "notes": "Defines input/output skews (#1step input sampling before edge, #0 or later driving) so testbench stimulus/sampling never races the DUT at the same edge. Abstracts cycle-accurate timing from drivers/monitors."
+    },
+    {
+      "title": "Difference between program block and module — do you need program blocks?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Testbench Architecture", "Simulation Semantics"],
+      "difficulty": "medium",
+      "notes": "Program blocks execute in Reactive region to avoid races with design (Active). With proper clocking-block skews, class-based TBs in modules are fine; many modern methodologies skip programs entirely. Know the history and the debate."
+    },
+    {
+      "title": "Explain fork...join, join_any, join_none and disabling forks safely.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Concurrency", "SystemVerilog"],
+      "difficulty": "medium",
+      "notes": "join waits all, join_any continues after first completes, join_none starts all in background. disable fork kills children — dangerous because it kills ALL descendants; wrap in fork...join_none with a guard thread + wait_or_disable idiom. Race-prone areas interviews love."
+    },
+    {
+      "title": "Semaphore vs mailbox vs queue — when do you use each?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Concurrency", "Verification Components"],
+      "difficulty": "medium",
+      "notes": "Semaphore: keyed resource access (e.g., limited DRAM ports). Mailbox: blocking message passing between producer/consumer processes. Bounded queue (class) with get/peek used inside scoreboards; mailboxes are shallow-copied risk — understand handle semantics."
+    },
+    {
+      "title": "Explain randomization constraints: solve-before, inline constraints, and distribution weights.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Constrained Random", "Functional Coverage"],
+      "difficulty": "medium",
+      "notes": "Constraint solver picks variables simultaneously; solve a before b biases distribution (e.g., choose mode then length). dist {} weights values; inside {} ranges; implication -> for conditional constraints. Inline randomize(){} for scenario tweaks without editing classes."
+    },
+    {
+      "title": "What is pre_randomize/post_randomize used for?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Constrained Random"],
+      "difficulty": "easy",
+      "notes": "Hooks called automatically around randomize(): pre sets up dependent state or legality ranges, post fixes non-constrained derived fields or checks legality. Also common: returning 0 from randomize on failure handling."
+    },
+    {
+      "title": "How does functional coverage complement code coverage? What's coverage closure?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Functional Coverage", "Code Coverage", "Coverage Closure"],
+      "difficulty": "medium",
+      "notes": "Code coverage measures exercised lines/toggles/branches but says nothing about intent. Functional covergroups measure interesting scenarios (crosses of burst type × length × error injection). Closure: merge runs, analyze holes, write targeted tests/constraints until sign-off criteria met."
+    },
+    {
+      "title": "Write a covergroup crossing address range with burst type and discuss bins strategy.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Functional Coverage"],
+      "difficulty": "medium",
+      "notes": "covergroup with coverpoint addr {bins low[] = {[0:255]}; bins hi = {[256:511]};} crossed with cp_burst. Discuss auto vs explicit bins, illegal_bins for impossible combos, ignore_bins to prune noise, and per-transition bins (=> sequences)."
+    },
+    {
+      "title": "What is the difference between assertions (assert property) immediate vs concurrent?",
+      "cluster": "Verification & UVM",
+      "concepts": ["SVA", "Assertions"],
+      "difficulty": "medium",
+      "notes": "Immediate: procedural, like if-else check executed once. Concurrent: clocked, evaluated over time with sequences |->, |=> implications, supports past values ($past), repetition [*n], throughout. Formal tools consume concurrent properties directly."
+    },
+    {
+      "title": "Write an SVA that a req must eventually be followed by grant within 16 cycles.",
+      "cluster": "Verification & UVM",
+      "concepts": ["SVA", "Protocol Checking"],
+      "difficulty": "medium",
+      "notes": "property p_req_gnt; req |-> ##[1:16] gnt; endproperty — but that allows early exit; correct version: assert property (@(posedge clk) req |-> (gnt within 16) style with first_match or s_eventually bounded: req |-> s_eventually gnt plus timeout check. Discuss liveness vs bounded safety."
+    },
+    {
+      "title": "Explain UVM agent structure: driver, monitor, sequencer and how they connect.",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM", "Testbench Architecture"],
+      "difficulty": "medium",
+      "notes": "Agent encapsulates an interface protocol: sequencer generates transactions, driver pulls seq_item_port.get_next_item() and drives pins via virtual interface, monitor passively samples and publishes via analysis_port. Active/passive config controls presence. Env contains agents + scoreboards + coverage."
+    },
+    {
+      "title": "Walk through the UVM phases and what belongs in each.",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM"],
+      "difficulty": "medium",
+      "notes": "build (create hierarchy via config_db), connect (wire TLM ports), end_of_elaboration (topology print), run (main stimulus, objection-based), then report_phase etc for cleanup. Emphasize factory creation happens in build, objections keep sim alive, phase jumping for reset tests."
+    },
+    {
+      "title": "How does uvm_config_db work and what problems does it solve?",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM"],
+      "difficulty": "medium",
+      "notes": "Global keyed (component, field) storage set in parents, get in children — passes virtual interfaces, config objects without hard hierarchy ties. Pitfalls: set/get string mismatches, ordering (set before build of child), debugging visibility with +UVM_CONFIG_DB_TRACE."
+    },
+    {
+      "title": "Explain the UVM factory and override mechanism.",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM", "OOP"],
+      "difficulty": "medium",
+      "notes": "Factory creates components/objects by type lookup allowing type_override or instance_override — swap error-injecting driver variant without changing env code. Requires registration macros and virtual constructors (create). Overrides must respect inheritance compatibility."
+    },
+    {
+      "title": "What is a scoreboard and how do you architect one for out-of-order responses?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Scoreboard", "Checkers"],
+      "difficulty": "hard",
+      "notes": "Reference model + checker comparing expected vs actual. For OOO: key by transaction ID/tag into associative expected-store; predictor emits expected keyed same way. Discuss in-order windows, timeouts for lost items, and end-of-test drain checks."
+    },
+    {
+      "title": "RAL: how does register access map to bus transactions? frontdoor vs backdoor?",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM RAL", "Registers"],
+      "difficulty": "hard",
+      "notes": "RAL model mirrors register map; read/write produce adapter-translated bus sequences (frontdoor). Backdoor pokes memory directly via HDL paths — faster, bypasses bus logic, used with predict() to keep mirror consistent. Covers built-in coverage and compare policies."
+    },
+    {
+      "title": "How do you verify an asynchronous FIFO thoroughly? List scenarios.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Async FIFO", "Verification Planning"],
+      "difficulty": "hard",
+      "notes": "Full/empty boundary conditions, simultaneous push/pop, near-full/near-empty oscillation, reset during operation, pointer wraparound, write/read side clock ratio sweeps incl. near-equal frequencies, gray-pointer X-propagation checks, formal assertion of no overflow/underflow."
+    },
+    {
+      "title": "What is X-propagation and why do gate-level sims surface bugs RTL missed?",
+      "cluster": "Verification & UVM",
+      "concepts": ["X Propagation", "Gate Simulation"],
+      "difficulty": "medium",
+      "notes": "2-state RTL sim masks uninitialized/control-X issues; gates propagate X pessimistically revealing uninitialized flops, X-controlled muxes, missing resets. Mitigate RTL-side with X-aware coding, init blocks, and tools like Xprop instrumentation."
+    },
+    {
+      "title": "Explain formal property verification and where it beats simulation.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Formal Verification", "Assertions"],
+      "difficulty": "hard",
+      "notes": "Model checking explores all legal state space against properties — finds corner-case deadlocks/arbitration starvation without stimulus, proves assertions exhaustively. Beats sim for control-heavy blocks, CDC protocols, unreachable-code proof. Bounded by state explosion: use abstractions, cut points, assume-guarantee decomposition."
+    },
+    {
+      "title": "What is the assume-guarantee pattern in formal?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Formal Verification"],
+      "difficulty": "medium",
+      "notes": "Assumptions constrain inputs to legal protocol behavior (what upstream guarantees), enabling proofs on your block; those same properties become guarantees proven for the next block up. Mis-assumption hides real bugs — review assumptions carefully."
+    },
+    {
+      "title": "Describe a verification plan for a UART block.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Verification Planning"],
+      "difficulty": "medium",
+      "notes": "Features: baud rates incl mismatched clocks %, framing/parity/break errors, FIFO thresholds, loopback, flow control. Map features→testcases→covergroups; include error injection, random baud drift agent, register RAL tests, and protocol assertions on start/stop/data timing."
+    },
+    {
+      "title": "What's the difference between directed, constrained-random, and coverage-driven verification?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Verification Methodology"],
+      "difficulty": "easy",
+      "notes": "Directed targets known scenarios deterministically; constrained-random explores space broadly with legality constraints; CDV closes the loop by measuring functional/code coverage and iterating constraints/tests until holes close. Real projects blend all three."
+    },
+    {
+      "title": "How would you find and fix a race between testbench and DUT on the same clock edge?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Race Conditions", "Clocking Blocks"],
+      "difficulty": "medium",
+      "notes": "Symptom: intermittent mismatches differing between sims. Diagnose with VCD at edge, delta-cycle inspection. Fix: clocking block skews (sample #1step, drive #0/recl), avoid mixing blocking drives with clocked sampling, ensure monitors sample via clocking blocks only."
+    },
+    {
+      "title": "Explain virtual sequences vs physical sequences in UVM.",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM", "Sequences"],
+      "difficulty": "hard",
+      "notes": "Physical sequences target one sequencer/agent; virtual sequences run on a virtual sequencer coordinating multiple agents (e.g., CPU write while PCIe traffic flows) via p_sequencer handles. Enables system-level scenarios and inter-agent synchronization (grab/lock, semaphores)."
+    },
+    {
+      "title": "What is the difference between uvm_analysis_port, _export and _imp?",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM", "TLM"],
+      "difficulty": "medium",
+      "notes": "Port initiates calls, export forwards along hierarchy, imp implements the method at consumer (subscriber/scoreboard). Analysis port supports multiple subscribers broadcasting (write() fan-out). Know connection rules: port→export→imp chain."
+    },
+    {
+      "title": "How do objections control simulation lifetime?",
+      "cluster": "Verification & UVM",
+      "concepts": ["UVM"],
+      "difficulty": "easy",
+      "notes": "run-phase ends when all raised objections drop; raise_objection before stimulus, drop when done. Common bug: raising after time 0 without pending activity → premature end. Sequence-on-interface with default_sequence + objection in sequence body."
+    },
+    {
+      "title": "Explain clock gating and its risks.",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["Clock Gating", "Low Power"],
+      "difficulty": "medium",
+      "notes": "AND gate with enable stops clock to idle blocks saving dynamic power. Risks: glitches on gated clock if enable isn't registered/latched properly, DFT observability loss, hold-time closure on enable path. ICG cells integrate the latch; synthesis auto-gates from enable patterns."
+    },
+    {
+      "title": "Power gating vs clock gating vs DVFS — compare mechanisms and use cases.",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["Low Power", "Power Gating", "DVFS"],
+      "difficulty": "hard",
+      "notes": "Clock gating kills dynamic power, keeps state, cheap. Power gating cuts leakage entirely via sleep transistors but loses state (retention FFs needed) and has wake latency/rush current. DVFS scales performance/power quadratically-ish; needs voltage islands and level shifters. Combine hierarchically in real SoCs."
+    },
+    {
+      "title": "What are UPF domains, isolation and retention strategies?",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["UPF", "Power Gating"],
+      "difficulty": "hard",
+      "notes": "UPF describes supply nets/switches/isolation. Isolation cells clamp outputs of off-domains to safe values preventing crowbar/X leakage; retention saves critical state in always-on flops during power-down; level shifters bridge voltage domains. Verify with power-aware simulation + formal CPF/UPF checks."
+    },
+    {
+      "title": "What is scan insertion and how does ATPG work?",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["DFT", "Scan Chain", "ATPG"],
+      "difficulty": "medium",
+      "notes": "Replace FFs with scan FFs stitched into shift chains; test mode shifts in patterns, captures one functional cycle, shifts out. ATPG generates vectors targeting stuck-at/transition faults measuring coverage; compression reduces vector count. Scan-hold issues and lockup latches between clock domains in chains."
+    },
+    {
+      "title": "Explain stuck-at fault model vs transition delay faults.",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["DFT", "Fault Models"],
+      "difficulty": "medium",
+      "notes": "Stuck-at: node permanently 0/1, caught with single capture — good for manufacturing shorts/opens. Transition (launch-off-capture/off-shoot): detects slow paths via at-speed two-pattern tests catching delay defects. Bridging, IDDQ, cell-aware models catch additional physics."
+    },
+    {
+      "title": "What is MBIST and why do memories need special testing?",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["DFT", "Memory Testing"],
+      "difficulty": "medium",
+      "notes": "Embedded SRAM/DRAM fail differently: coupling faults, address decoder faults, retention — not reachable via scan. MBIST engines run March algorithms (e.g., March-C+, checkerboard) autonomously with repair via redundant rows/columns and fuse programming."
+    },
+    {
+      "title": "How do you make a design observable when clock gating breaks scan chains?",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["DFT", "Clock Gating"],
+      "difficulty": "medium",
+      "notes": "Test-mode bypass forces ICG enables on during scan shift/capture, or DFT inserts OR-gate override. Lockup latches/negative-edge FFs handle chain crossings between gated clock branches. Discuss at-speed clocking for OCC during transition fault test."
+    },
+    {
+      "title": "Explain cache hierarchy and why locality makes caches effective.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Caches", "Memory Hierarchy"],
+      "difficulty": "easy",
+      "notes": "Multi-level SRAM caches exploit temporal/spatial locality to hide DRAM latency. Discuss inclusive/exclusive policies, typical L1/L2/L3 latencies, and hit-rate sensitivity to block size/associativity trade-offs."
+    },
+    {
+      "title": "Derive average memory access time given hit rates and latencies.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Caches", "Performance Modeling"],
+      "difficulty": "easy",
+      "notes": "AMAT = t_L1 + missRate_L1·(t_L2 + missRate_L2·(t_L3 + missRate_L3·t_DRAM)). Practice plugging numbers; mention parallel vs sequential lookup assumptions change formula slightly."
+    },
+    {
+      "title": "Direct-mapped vs set-associative vs fully associative — conflict behavior?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Caches"],
+      "difficulty": "medium",
+      "notes": "Direct-mapped: one candidate line, cheap/fast, thrashes on stride conflicts. Set-associative: N candidates balance cost/conflict misses. Fully associative: no conflict misses but expensive CAM comparators — used in TLBs/victim caches."
+    },
+    {
+      "title": "Explain cache coherence protocols: MSI/MESI/MOESI and false sharing.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Cache Coherence", "Multicore"],
+      "difficulty": "hard",
+      "notes": "States track clean/dirty/shared ownership; snooping broadcasts vs directory protocols scale differently. False sharing: two cores write different vars sharing a cache line → ping-pong invalidations; fix with alignment/padding. Be ready to trace a MESI transition sequence for store-after-shared-read."
+    },
+    {
+      "title": "What happens on a TLB miss and page fault? Walk the full path.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Virtual Memory", "TLB"],
+      "difficulty": "medium",
+      "notes": "VA→PA translation: TLB hit fast; miss walks page tables (multi-level, possibly hardware walker vs software); PTE invalid → OS page fault handler swaps in, updates PTE/TLB. Discuss ASIDs, huge pages reducing walk depth, and vipt L1 doing index/TLB in parallel."
+    },
+    {
+      "title": "VIPT cache: how can L1 be virtually indexed physically tagged without synonyms?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Virtual Memory", "Caches"],
+      "difficulty": "hard",
+      "notes": "Index uses page-offset bits unchanged by translation, so lookup starts in parallel with TLB access; tag compared with PA resolves synonyms. Constraint: cache size/ways ≤ page size to keep index bits below translation boundary."
+    },
+    {
+      "title": "Explain the 5-stage pipeline hazards and solutions.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Pipelining", "Hazards"],
+      "difficulty": "medium",
+      "notes": "RAW data hazard → forwarding/bypass + load-use stall. Control hazard → branch prediction (static/dynamic/BTB) + flush penalty. Structural → duplicate resources/function unit partitioning. Walk through lw-use dependency cycle-by-cycle."
+    },
+    {
+      "title": "Compare branch predictors: 2-bit saturating, correlating (gshare), TAGE basics.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Branch Prediction", "Microarchitecture"],
+      "difficulty": "hard",
+      "notes": "2-bit bimodal: last-outcome bias per PC. Gshare: XOR PC with global history → correlates patterns; aliasing managed by tags. TAGE: multiple history-length tagged tables, longest-match wins — near-state-of-art accuracy. Discuss mispredict penalty scaling with pipeline depth."
+    },
+    {
+      "title": "What is out-of-order execution? Explain Tomasulo essentials.",
+      "cluster": "Computer Architecture",
+      "concepts": ["OoO Execution", "Microarchitecture"],
+      "difficulty": "hard",
+      "notes": "Reservation stations buffer ops until operands ready (register renaming removes WAW/WAR via physical registers/ROB); issue when operands arrive, execute opportunistically, commit in-order via ROB for precise exceptions. Trace a small instruction stream through stations."
+    },
+    {
+      "title": "Precise exceptions — why do they matter and how is it achieved?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Exceptions", "OoO Execution"],
+      "difficulty": "medium",
+      "notes": "State at fault must look like all older instructions completed, none younger started — required for OS correctness/virtual memory. Achieved via reorder buffer commit-in-order, or checkpointing. Discuss interrupt vs exception nuance."
+    },
+    {
+      "title": "SIMD vs vector processor vs GPU — architectural differences?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Parallelism", "GPU Architecture"],
+      "difficulty": "medium",
+      "notes": "SIMD extensions (AVX/NEON): fixed-width packed ops in scalar pipeline. Vector: variable-length vector registers + chaining/memory strides (classic Cray/RVV). GPUs: SIMT many-thread warps with masking, massive latency hiding via occupancy. Discuss when each wins."
+    },
+    {
+      "title": "Explain Amdahl's law and calculate speedup example.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Performance Modeling"],
+      "difficulty": "easy",
+      "notes": "Speedup = 1 / ((1-f) + f/s) for fraction f accelerated s×. Example: 90% parallelizable on 8 cores → 1/(0.1+0.1125) ≈ 4.7×. Emphasize serial fraction dominance and diminishing returns."
+    },
+    {
+      "title": "What is a NoC and why do large SoCs use them over buses?",
+      "cluster": "Computer Architecture",
+      "concepts": ["NoC", "SoC Design"],
+      "difficulty": "medium",
+      "notes": "Mesh/ring routers with packetized flits replace shared buses hitting frequency/fanout walls. Discuss topology, routing (XY), virtual channels for deadlock avoidance, QoS classes, and arbitration latency trade-offs."
+    },
+    {
+      "title": "AXI protocol: explain outstanding transactions and the response ordering rules.",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["AXI", "Bus Protocols"],
+      "difficulty": "medium",
+      "notes": "Separate AW/AR/W/B/R channels with IDs allow multiple outstanding; same-ID responses must return in-order, different IDs may reorder. Discuss interconnect ID remapping, QoS, and how narrow/incremental bursts map to beats."
+    },
+    {
+      "title": "How does AXI4 differ from AXI3? Why was the WID signal removed?",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["AXI", "Bus Protocols"],
+      "difficulty": "hard",
+      "notes": "AXI4 removed write-data interleaving (WID), capping complexity; AXI3 allowed W interleaving across masters. AXI4-Lite subset: single-beat, no bursts. AXI4-Stream: no addressing, pure flow control. Interconnects serialize W channel accordingly."
+    },
+    {
+      "title": "Design a simple arbiter: round-robin among 4 requesters.",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["Arbiters", "RTL Coding"],
+      "difficulty": "medium",
+      "notes": "Pointer rotates to next granted requester; combinational mask trick: double-vector rotation to find next-set-bit, or explicit priority encoder over rotated requests. Discuss fairness metrics and starvation guarantees, plus registered vs combinational grant timing."
+    },
+    {
+      "title": "What is credit-based flow control and where is it used?",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["Flow Control", "NoC", "PCIe"],
+      "difficulty": "medium",
+      "notes": "Receiver advertises credits (buffer slots); sender decrements per flit/packet, must stop at zero — guarantees no overflow without polling. Used in PCIe DLL, NoC virtual channels, Ethernet pause/PAUSE frames. Compare with ready/valid backpressure."
+    },
+    {
+      "title": "Explain DDR SDRAM basics: banks, rows, bursts, refresh.",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["DRAM", "Memory Controller"],
+      "difficulty": "medium",
+      "notes": "Activate opens row into sense amps, column reads/writes burst out at data rate, precharge closes. Bank parallelism hides tRC; controller schedules to maximize row hits. Refresh interrupts periodically (tRFC) hurting QoS; discuss open-page vs closed-page policy."
+    },
+    {
+      "title": "What timing parameters dominate DRAM efficiency? (tCAS, tRCD, tRP, tFAW)",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["DRAM", "Memory Controller"],
+      "difficulty": "hard",
+      "notes": "tRCD+tCAS latency on row miss, tRP precharge overhead, tFAW limits 4 activates window (bandwidth killer), tRRD spacing. Efficiency = useful bandwidth / peak; schedulers reorder to boost row-hit rate under QoS constraints. Compute effective bandwidth example."
+    },
+    {
+      "title": "How does a memory controller scheduler improve bandwidth? (FR-FCFS)",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["Memory Controller", "DRAM"],
+      "difficulty": "hard",
+      "notes": "First-Ready First-Come-First-Served prioritizes row-hit requests subject to fairness caps preventing starvation; bank-level parallelism exploited across queues. Mention QoS reordering restrictions for real-time traffic and read/write turnaround penalties."
+    },
+    {
+      "title": "Compare SPI vs I2C vs UART — protocol mechanics and use cases.",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["Serial Protocols"],
+      "difficulty": "easy",
+      "notes": "SPI: full-duplex synchronous, CS per device, fast, more pins. I2C: 2-wire multi-drop with addressing, clock stretching, arbitration, slower. UART: async point-to-point, baud-based, simple debug links. Know frame formats and typical failure modes (pull-up sizing, mode CPOL/CPHA)."
+    },
+    {
+      "title": "Explain PCIe link training and lane width negotiation.",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["PCIe", "SerDes"],
+      "difficulty": "hard",
+      "notes": "LTSSM states: Detect (receiver detect via RC), Polling (compliance/eye training), Configuration (lane number/width negotiation via TS ordered sets), L0. Equalization at Gen3+ tunes FFE/CTLE. Discuss polarity inversion handling and link retraining triggers."
+    },
+    {
+      "title": "What is 8b/10b or 128b/130b encoding and why do SerDess need it?",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["SerDes", "Encoding"],
+      "difficulty": "medium",
+      "notes": "Guarantees DC balance + sufficient transitions for CDR lock; 8b/10b adds control symbols (K-codes) at 25% overhead; Gen3+ moved to 128b/130b with scrambling (2% overhead) relying on better equalization. Explain running disparity maintenance."
+    },
+    {
+      "title": "Design an async FIFO depth calculation: given rates, compute minimum depth.",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["FIFO", "Async FIFO", "Back-of-envelope"],
+      "difficulty": "hard",
+      "notes": "Classic: write burst size, read rate, duty cycles → worst-case backlog = burst − drained_during_burst; round up to power of 2 for Gray pointers. Walk a numeric example and discuss margin for clock ppm drift."
+    },
+    {
+      "title": "What is the difference between latency and throughput? Bandwidth vs latency in NoCs.",
+      "cluster": "Performance & Quant Thinking",
+      "concepts": ["Performance Metrics"],
+      "difficulty": "easy",
+      "notes": "Latency: time per item end-to-end; throughput: items/sec sustained. Pipelining raises throughput without improving individual latency. NoC hop count affects latency; channel width affects bandwidth. Little's law ties them: concurrency = throughput × latency."
+    },
+    {
+      "title": "You have a chip failing only at cold temperature — walk through your debug strategy.",
+      "cluster": "Debugging Scenarios",
+      "concepts": ["Debugging", "Silicon Validation"],
+      "difficulty": "hard",
+      "notes": "Cold speeds transistors (fast corner): suspect hold margins, analog bias points, startup circuits, crystal/PLL behavior. Plan: shmoo Vdd/temp grid, isolate failing block via scan diagnosis, compare STA fast-corner paths with zero slack, check reset/POR circuits. Communicate hypothesis-driven narrowing."
+    },
+    {
+      "title": "A design passes STA but intermittently fails in silicon — what could STA have missed?",
+      "cluster": "Debugging Scenarios",
+      "concepts": ["Debugging", "Static Timing Analysis", "CDC"],
+      "difficulty": "hard",
+      "notes": "Undetected CDC paths (missing SDC false-path/multicycle), cross-domain async resets, crosstalk/noise, EM/IR drop shifting delays, jitter beyond budget, OCP/metastability sources, soft errors. Emphasize constraint completeness audits and CDC structural checks as prevention."
+    },
+    {
+      "title": "Your FPGA design meets timing in one build but fails after unrelated small change — why?",
+      "cluster": "Debugging Scenarios",
+      "concepts": ["FPGA Flow", "Timing Closure"],
+      "difficulty": "medium",
+      "notes": "Placement/routing nondeterminism shifts margins; marginal path had little slack. Fix root cause: identify failing path in timing report, pipeline/register stages, set proper constraints, avoid combinational chains across hierarchy. Seeding lottery is symptom, not fix."
+    },
+    {
+      "title": "Post-route simulation passes but hardware bring-up shows nothing on outputs — triage steps?",
+      "cluster": "Debugging Scenarios",
+      "concepts": ["Bring-up", "Debugging"],
+      "difficulty": "medium",
+      "notes": "Check power rails/clock actually toggling (scope), configuration done pin, reset release order, IO constraints (bank voltages, drive strengths, pull-ups), differential termination, then internal visibility: ILA/VIO probes, mark_debug. Binary-search the datapath with known-good patterns."
+    },
+    {
+      "title": "How do you measure and improve verification progress quantitatively?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Metrics", "Coverage Closure"],
+      "difficulty": "medium",
+      "notes": "Coverage (functional+code) trends, testcase pass rate, bug discovery rate curve (plateauing = done), regression stability/flakiness, assertion density. Discuss leading indicators: constraint effectiveness, mutation scores, and how you'd present readiness-to-tapeout."
+    },
+    {
+      "title": "Explain the difference between validation and verification.",
+      "cluster": "Verification & UVM",
+      "concepts": ["Methodology"],
+      "difficulty": "easy",
+      "notes": "Verification: did we build the thing right (matches spec)? Validation: did we build the right thing (spec matches user intent/market)? Silicon bring-up validates workloads/OS boot; emulation accelerates validation with real software."
+    },
+    {
+      "title": "When would you choose emulation over simulation over FPGA prototyping?",
+      "cluster": "Verification & UVM",
+      "concepts": ["Emulation", "Prototyping"],
+      "difficulty": "medium",
+      "notes": "Sim: full visibility/debug, slow (~kHz). Emulation (Palladium/Zebu): MHz-ish, boots OS, good for regressions of full SoC. FPGA prototype: 10-50MHz, best for software dev/early drivers, weaker debug. Cost/setup effort increases correspondingly."
+    },
+    {
+      "title": "What is a clock multiplier PLL? Sketch its architecture.",
+      "cluster": "Analog & Mixed Signal",
+      "concepts": ["PLL", "Clock Generation"],
+      "difficulty": "medium",
+      "notes": "Phase detector compares divided feedback (÷N) vs reference; charge pump + loop filter converts to control voltage tuning VCO; output ÷N locked to ref → f_out = N·f_ref, jitter tracks ref + VCO noise shaped by loop bandwidth. Explain lock acquisition and fractional-N spurs."
+    },
+    {
+      "title": "Why do digital designers care about PLL jitter specifications?",
+      "cluster": "Analog & Mixed Signal",
+      "concepts": ["PLL", "Jitter"],
+      "difficulty": "medium",
+      "notes": "Jitter subtracts directly from timing budget (period uncertainty); spec types: period jitter, cycle-to-cycle, TIE/phase noise integration band matching STA uncertainty. Long-term jitter matters for interfaces; relate datasheet specs to margin analysis."
+    },
+    {
+      "title": "What is ground bounce / SSN and how do you mitigate it?",
+      "cluster": "Analog & Mixed Signal",
+      "concepts": ["Signal Integrity", "IO"],
+      "difficulty": "medium",
+      "notes": "Simultaneous switching IOs draw di/dt through package inductance → transient Vss/Vdd noise corrupting quiet outputs/internal logic. Mitigate: slew control, staggered outputs, decoupling caps, ground planes, reduce drive strength, separate analog/digital returns."
+    },
+    {
+      "title": "Explain setup/hold calibration in DDR interfaces (write leveling).",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["DDR", "Signal Integrity"],
+      "difficulty": "hard",
+      "notes": "Flight-time skew per byte-lane means DQS strobe must align to DQS-centered data eye at DRAM. Write leveling sweeps DQS delay while DRAM feeds back on DQ; find transition point, center it. Read leveling similar with per-lane training patterns. Temperature/voltage drift → periodic retraining."
+    },
+    {
+      "title": "Probability: expected number of coin flips for two heads in a row.",
+      "cluster": "Probability & Puzzles",
+      "concepts": ["Expectation", "Markov Chains"],
+      "difficulty": "medium",
+      "notes": "Set E = expected flips; conditioning on state: E(HH)=E(H)+1+... solve linear equations: answer 6. Generalize to k heads: 2^(k+1)−2. Show Markov state method — interviewers want the systematic approach."
+    },
+    {
+      "title": "Two players alternate flipping; probability first to get heads wins?",
+      "cluster": "Probability & Puzzles",
+      "concepts": ["Geometric Series"],
+      "difficulty": "easy",
+      "notes": "P(first player wins) = 1/2 + (1/2)^3 + ... = (1/2)/(1−1/4) = 2/3. Derive via series or recursion. Classic warmup for stochastic reasoning."
+    },
+    {
+      "title": "You sample bytes from a stream; how do you pick a uniform random one online (reservoir sampling)?",
+      "cluster": "Probability & Puzzles",
+      "concepts": ["Randomized Algorithms"],
+      "difficulty": "medium",
+      "notes": "Keep current pick; i-th element replaces with prob 1/i. Proves by induction each survives with 1/i. Hardware relevance: fair packet sampling, statistics counters with limited storage."
+    },
+    {
+      "title": "Design a hash function for flow monitoring with bounded memory (Count-Min sketch idea).",
+      "cluster": "Probability & Puzzles",
+      "concepts": ["Sketching", "Hashing"],
+      "difficulty": "hard",
+      "notes": "d hash functions × w counters; estimate = min over rows → overestimate never underestimate, error bounded εN with prob 1−δ. Hardware angle: fixed-width counters, parallel hash lookups, update/read pipelining in NICs/switches."
+    },
+    {
+      "title": "What's the expected number of probes in an open-addressed hash table at load factor α?",
+      "cluster": "Probability & Puzzles",
+      "concepts": ["Hashing", "Complexity"],
+      "difficulty": "hard",
+      "notes": "Uniform hashing: successful ≈ (1/α)ln(1/(1−α)), unsuccessful ≈ 1/(1−α). Derive geometric-series intuition; connects to why real systems cap load factor ~0.7."
+    },
+    {
+      "title": "Estimate: how much SRAM fits on a modern 100mm² chip at 5nm?",
+      "cluster": "Estimation",
+      "concepts": ["Estimation", "Memory"],
+      "difficulty": "medium",
+      "notes": "SRAM bitcell ~0.021 µm² at 5nm → ~50Mb/mm² raw; realistic macro efficiency 60-70% → ~3-4 GB/mm² upper bound, real chips far less due to logic/IO. Show assumption-driven math clearly; the reasoning matters more than the number."
+    },
+    {
+      "title": "Estimate the bandwidth needed to stream 4K60 video and the DRAM traffic of compositing.",
+      "cluster": "Estimation",
+      "concepts": ["Estimation", "Bandwidth"],
+      "difficulty": "easy",
+      "notes": "Raw: 3840·2160·24bit·60 ≈ 12 Gbps; compressed 50-100 Mbps. Display pipeline reads/writes multiple layers per frame → several GB/s DRAM traffic; discuss compression tiles reducing it. Practice structured estimation aloud."
+    },
+    {
+      "title": "Python: parse a log file and count events per second efficiently.",
+      "cluster": "Scripting & Software",
+      "concepts": ["Python", "Scripting"],
+      "difficulty": "easy",
+      "notes": "collections.Counter or dict with timestamp bucketing; regex compile once; streaming line-by-line for large files; show collections.defaultdict and timeit awareness. Interviews check idiomatic fluency, not cleverness."
+    },
+    {
+      "title": "Write a Makefile target that lints, elaborates, and simulates a Verilog module.",
+      "cluster": "Scripting & Software",
+      "concepts": ["Makefiles", "EDA Tools"],
+      "difficulty": "medium",
+      "notes": "Variables for tool paths/sources; pattern rules %.vvp: %.v; dependencies on includes; phony targets lint/elab/sim/waveform. Discuss incremental rebuild correctness and why file lists (filelists.f) matter in real flows."
+    },
+    {
+      "title": "How would you script regression triage across thousands of logs?",
+      "cluster": "Scripting & Software",
+      "concepts": ["Python", "Automation"],
+      "difficulty": "medium",
+      "notes": "Parse statuses (UVM_ERROR counts, timeouts), dedupe signatures via normalized stack/error fingerprint, aggregate into dashboard CSV/HTML, auto-bucket known issues, attach waveforms for new ones. Mention parallelism and idempotent resume for CI robustness."
+    },
+    {
+      "title": "C: implement a ring buffer safe for single-producer single-consumer without locks.",
+      "cluster": "Scripting & Software",
+      "concepts": ["Concurrency", "C"],
+      "difficulty": "hard",
+      "notes": "Head/tail indices updated monotonically; SPSC safety via atomic loads/stores with acquire/release ordering (or volatile + barriers on weakly-ordered HW). Mirror of HW async FIFO — great chance to connect SW atomics to HW memory-ordering concepts."
+    },
+    {
+      "title": "Explain memory consistency: x86 TSO vs ARM weak ordering (software view).",
+      "cluster": "Computer Architecture",
+      "concepts": ["Memory Model", "Concurrency"],
+      "difficulty": "hard",
+      "notes": "TSO: stores seen in order, loads reordered after stores → needs fences rarely. Weak ordering allows aggressive reordering → requires explicit barriers/acquire-release. Message-passing litmus test across architectures; ties to cache coherence guarantees."
+    },
+    {
+      "title": "What is DMA and how do you keep caches coherent with it?",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["DMA", "Caches"],
+      "difficulty": "medium",
+      "notes": "Device bypasses CPU writing RAM directly; coherent interconnect (ACE/CHI) snoopable masters keep caches correct; non-coherent DMA needs explicit invalidate/clean maintenance before/after transfers. Discuss bounce buffers and alignment requirements."
+    },
+    {
+      "title": "Interrupt vs polling vs DMA-driven I/O — trade-offs?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Interrupts"],
+      "difficulty": "easy",
+      "notes": "Polling burns cycles, lowest latency jitter. Interrupts free CPU, context-switch overhead at high rates. DMA moves bulk data with completion interrupt. Hybrid: interrupt coalescing in NICs balances latency vs overhead — quantify with example numbers."
+    },
+    {
+      "title": "What is lockstep redundancy and where is it required?",
+      "cluster": "Reliability",
+      "concepts": ["Fault Tolerance", "Safety"],
+      "difficulty": "medium",
+      "notes": "Duplicate execution units comparing outputs each cycle catches transient/permanent faults; used in automotive (ASIL-D), avionics, trading systems. Variants: lockstep cores, TMR voting, CRC-protected memories with scrubbing. Discuss detection vs correction and common-mode failure concerns."
+    },
+    {
+      "title": "Explain ECC for memories: SECDED encoding basics and overhead.",
+      "cluster": "Reliability",
+      "concepts": ["ECC", "Reliability"],
+      "difficulty": "medium",
+      "notes": "Hamming codes with extra parity give single-error-correction double-error-detection; 64+8 typical for DDR. Chipkill stronger: interleaved across devices survives whole-chip failure. Compute parity positions for small example (8+4/16+6)."
+    },
+    {
+      "title": "What causes soft errors and how do designs tolerate them?",
+      "cluster": "Reliability",
+      "concepts": ["Soft Errors", "Reliability"],
+      "difficulty": "medium",
+      "notes": "Cosmic-ray particle strikes flip SRAM/FF nodes (SER). Mitigation: ECC/scrubbing, TMR, temporal redundancy, radiation-hardened cells for space. Discuss FIT rate budgets and architectural vs circuit-level trade-offs."
+    },
+    {
+      "title": "Explain how a lookup table (LUT) implements logic in an FPGA.",
+      "cluster": "FPGA Architecture",
+      "concepts": ["LUT", "FPGA Architecture"],
+      "difficulty": "easy",
+      "notes": "k-input LUT is a 2^k×1 SRAM truth table — any k-input boolean function; output selected by inputs as address. Discuss 6-input LUT fracturing (6→ dual 5), LUT+FF pairs, and why LUT mapping affects timing/area vs ASIC gates."
+    },
+    {
+      "title": "FPGA fabric: what surrounds LUTs in a slice/CLB and why?",
+      "cluster": "FPGA Architecture",
+      "concepts": ["FPGA Architecture"],
+      "difficulty": "medium",
+      "notes": "Carry chains (fast arithmetic), wide multiplexers (F7/F8), dedicated FFs with set/reset/CE, cascade chains for wide ANDs. Routing: switch matrices with buffered segments; segmentation length tuned to typical fanout. Explain how this shapes coding style for performance."
+    },
+    {
+      "title": "Block RAM vs distributed RAM vs UltraRAM/BRAM cascades — when to use which?",
+      "cluster": "FPGA Architecture",
+      "concepts": ["BRAM", "FPGA Memory"],
+      "difficulty": "medium",
+      "notes": "BRAM: 36Kb true-dual-port blocks, synchronous-only reads, best for FIFOs/buffers. Distributed LUTRAM: small/shallow, async read. URAM: 288Kb deep queues. Depth×width packing, output-register stage for timing, and ECC options decide placement."
+    },
+    {
+      "title": "How do DSP48 slices accelerate multiply-accumulate? How do you map an FIR onto them?",
+      "cluster": "FPGA Architecture",
+      "concepts": ["DSP Slices", "DSP"],
+      "difficulty": "medium",
+      "notes": "Hard 25×18 multiplier + pre-adder + ALU with pipeline registers chains MACs without fabric routing. FIR: transpose/Systolic mapping one coefficient per DSP, cascade P outputs; folding factor trades resources vs throughput. Mention bit-width growth/guard bits."
+    },
+    {
+      "title": "What are the clocking resources in an FPGA (MMCM/PLL, BUFG) and their constraints?",
+      "cluster": "FPGA Architecture",
+      "concepts": ["FPGA Clocking", "MMCM"],
+      "difficulty": "medium",
+      "notes": "MMCM/PLL synthesize multiplied/divided/phase-shifted clocks; global BUFGs distribute balanced but limited in count; regional clocks serve local banks. Cascade limits, max output freq, jitter filtering. Related constraints: create_generated_clock, CLOCK_DELAY_GROUP."
+    },
+    {
+      "title": "Explain FPGA timing report reading: WNS/TNS, source/dest clock paths, and what to fix.",
+      "cluster": "FPGA Architecture",
+      "concepts": ["Timing Report", "Timing Closure"],
+      "difficulty": "medium",
+      "notes": "WNS worst negative slack path breakdown: source FF → net delay → LUTs → dest FF with clock skew lines. Fixes: pipeline stage, retiming attribute, physical optimization, constraint sanity. TNS aggregates; WHS covers hold/min-delay. Practice narrating an actual report excerpt."
+    },
+    {
+      "title": "How does partial reconfiguration work and what are its constraints?",
+      "cluster": "FPGA Architecture",
+      "concepts": ["Partial Reconfiguration"],
+      "difficulty": "hard",
+      "notes": "Divide die into static + reconfigurable partitions with partition pins frozen; PR region swapped at runtime via partial bitstream. Constraints: no route-through static nets, timing per-reconfig-module, ICAP/controller for self-loading. Use cases: network filters, ML accelerator swapping."
+    },
+    {
+      "title": "What is high-level synthesis (HLS) and when does it beat hand-written RTL?",
+      "cluster": "FPGA Architecture",
+      "concepts": ["HLS"],
+      "difficulty": "medium",
+      "notes": "C++/OpenCL compiled to RTL with pragmas (pipeline II, array_partition, dataflow). Wins: algorithm exploration, DSP/dataflow kernels. Loses: cycle-exact control, complex handshakes. Discuss how pragmas translate to microarchitecture and verifying HLS output equivalence."
+    },
+    {
+      "title": "How would you implement a debounce circuit for a mechanical switch?",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["Debounce", "Counters"],
+      "difficulty": "easy",
+      "notes": "Sample synchronously (2FF sync first!), timer holds state stable until input steady ≥ N ms (counter threshold), then update output register. Discuss sampling frequency choice and metastability protection — classic embedded/FPGA warmup."
+    },
+    {
+      "title": "Implement a PWM generator with adjustable duty cycle.",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["PWM", "Counters"],
+      "difficulty": "easy",
+      "notes": "Free-running counter + compare register; output = (counter < duty). Discuss resolution vs frequency trade-off, glitch-free duty updates (double-buffering on period boundary), and center-aligned variants for motor control harmonics."
+    },
+    {
+      "title": "Design a configurable baud-rate generator for UART.",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["UART", "Counters"],
+      "difficulty": "medium",
+      "notes": "Divide system clock to 16× oversampling tick; accumulator (Bresenham-style) for fractional baud reduces error. Compute error percentages for example divisors; explain oversampling majority-vote on start bit."
+    },
+    {
+      "title": "What is retiming and how does synthesis use it?",
+      "cluster": "Synthesis & Optimization",
+      "concepts": ["Retiming", "Synthesis"],
+      "difficulty": "medium",
+      "notes": "Moving FFs across combinational logic without changing behavior balances pipeline stages and shortens critical path. Constraints: initial state equivalence, no token-count change on loops (min/max area theorems). Tools do automatic retiming; manual equivalent is pipeline restructuring."
+    },
+    {
+      "title": "Explain logic duplication and when it helps timing.",
+      "cluster": "Synthesis & Optimization",
+      "concepts": ["Synthesis", "Fanout"],
+      "difficulty": "easy",
+      "notes": "High-fanout nets (clock enables, resets, broadcast data) get replicated to cut RC delay and routing congestion. Register duplication specifically for high-fanout enables; physical_opt does it post-placement. Watch power/area cost and equivalence-check friendliness."
+    },
+    {
+      "title": "Resource sharing vs unfolding: trade-offs in datapath synthesis.",
+      "cluster": "Synthesis & Optimization",
+      "concepts": ["Synthesis", "Area vs Speed"],
+      "difficulty": "medium",
+      "notes": "Sharing muxes operators across cycles saves area, adds mux delay/control complexity; unfolding replicates for parallelism/throughput. Loop unrolling in HLS maps to unfolding. Decide via throughput requirement and timing headroom; quantify with area×time product."
+    },
+    {
+      "title": "What is clock domain crossing sign-off? Which tools/checks run?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["CDC Sign-off", "Clock Domain Crossing"],
+      "difficulty": "hard",
+      "notes": "Structural CDC (Questaa/Spyglass) finds unsynchronized crossings, reconvergence of synced signals, missing qualifiers; glitch checks on combinational crossings; formal CDC verifies protocol compliance (handshakes, gray counters). Sign-off = zero unexempted violations with documented waivers."
+    },
+    {
+      "title": "Explain multicycle paths and how to constrain them correctly.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["Multicycle Path", "SDC"],
+      "difficulty": "hard",
+      "notes": "Data captured every N cycles (enable-gated registers): set_multicycle_path relaxes setup by N−1 but hold must move back (hold N−1 relative) — classic trap constraining hold incorrectly. Only valid when enable truly gates capture every-N; STA can't verify intent, so pair with assertions/formal."
+    },
+    {
+      "title": "False paths: what they are, dangers of over-constraining them away.",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["False Path", "SDC"],
+      "difficulty": "medium",
+      "notes": "set_false_path removes timing analysis on logically-never-taken or properly-synchronized CDC paths. Overuse hides real paths → silicon failures. Best practice: prefer set_clock_groups -asynchronous for domain exclusivity; reserve false_path for specific pins with justification comments."
+    },
+    {
+      "title": "How do you constrain a generated clock from a divider in SDC?",
+      "cluster": "Timing, CDC & Physical",
+      "concepts": ["SDC", "Clock Generation"],
+      "difficulty": "medium",
+      "notes": "create_generated_clock -divide_by N (or -edges list) on divider output pin referencing master clock. Ripple-divided clocks complicate propagation; prefer MMCM-generated or explicitly defined. Mention rename and case analysis for gated variants."
+    },
+    {
+      "title": "Explain the difference between logical equivalence checking and formal property checking.",
+      "cluster": "Verification & UVM",
+      "concepts": ["LEC", "Formal Verification"],
+      "difficulty": "medium",
+      "notes": "LEC proves combinational (or sequential w/ mapping) equivalence between RTL and netlist post-synthesis/DFT — catches tool/hand-edit errors. FPV proves temporal properties hold. Both SAT/BDD based internally; LEC needs match points especially after scan retiming."
+    },
+    {
+      "title": "How does a JTAG boundary scan (IEEE 1149.1) work?",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["JTAG", "DFT"],
+      "difficulty": "medium",
+      "notes": "TAP controller (state machine driven by TMS/TCK) selects instruction/data registers chained between TDI/TDO; BYPASS, IDCODE, EXTEST/SAMPLE instructions. Board-level interconnect testing via BS cells on pins; also primary FPGA/ASIC config/debug door. Draw the 16-state TAP FSM from memory."
+    },
+    {
+      "title": "What is OCC (on-product clock controller) and why do at-speed tests need it?",
+      "cluster": "Low-Power & DFT",
+      "concepts": ["DFT", "At-speed Test"],
+      "difficulty": "hard",
+      "notes": "ATE testers can't deliver GHz clocks cleanly; OCC muxes functional PLL clocks for launch-off-capture two-pulse at-speed patterns during test, with slow shift clocks. Includes watchdog to abort stuck clocks. Connect to transition fault coverage requirements."
+    },
+    {
+      "title": "Explain IR drop and electromigration — impact and mitigation.",
+      "cluster": "Analog & Mixed Signal",
+      "concepts": ["Power Integrity", "Reliability"],
+      "difficulty": "hard",
+      "notes": "IR drop: resistive power-grid sag under current spikes reduces effective Vdd → slower cells/marginal timing. EM: electron wind displaces metal over time → opens/shorts; current-density limits per layer. Mitigate via grid sizing, decap, CTS of power switches, EM-aware routing; sign-off with dynamic IR drop analysis."
+    },
+    {
+      "title": "What is crosstalk-induced delay/glitch and how do tools analyze it?",
+      "cluster": "Analog & Mixed Signal",
+      "concepts": ["Crosstalk", "Signal Integrity"],
+      "difficulty": "hard",
+      "notes": "Coupled capacitance between neighbors: aggressor switching induces noise (glitch on victim) or delta-delay (speedup/slowdown). SI-aware STA computes coupling using coupling caps, switching windows, Miller factors. Mitigation: spacing, shielding, slew limits, layer assignment."
+    },
+    {
+      "title": "Describe the ASIC flow from RTL to GDSII.",
+      "cluster": "ASIC Flow",
+      "concepts": ["ASIC Flow", "Place & Route"],
+      "difficulty": "medium",
+      "notes": "RTL → synthesis (mapping to std cells, scan insert) → formal LEC → floorplan/place/CTS/route → STA (multi-corner) → SI/IR analysis → physical verification (DRC/LVS/ERC) → RC extraction → tapeout signoff. Mention ECO flow and where iterations bite. Adapt detail to interviewer's role."
+    },
+    {
+      "title": "What happens during floorplanning and why is it strategic?",
+      "cluster": "ASIC Flow",
+      "concepts": ["Floorplan", "Place & Route"],
+      "difficulty": "medium",
+      "notes": "Die size, block placement, power grid planning, pin placement, macro orientation — determines congestion, timing feasibility, IR integrity. Bad floorplans unrecoverable later. Discuss flylines analysis, utilization targets (70-85%), and keeping room for CTS/buffering."
+    },
+    {
+      "title": "Explain clock tree synthesis goals and quality metrics.",
+      "cluster": "ASIC Flow",
+      "concepts": ["CTS", "Clock Tree"],
+      "difficulty": "medium",
+      "notes": "Goals: minimal skew (within targets, useful skew intentional), low insertion delay, controlled duty-cycle degradation, meeting transition/fanout caps. Metrics: skew histogram, insertion delay, buffer count/power. Useful-skew timing optimization borrows time between endpoints."
+    },
+    {
+      "title": "What is an engineering change order (ECO) and how are timing/functional ECOs done?",
+      "cluster": "ASIC Flow",
+      "concepts": ["ECO"],
+      "difficulty": "hard",
+      "notes": "Late fixes avoiding full re-flow: functional ECO splices spare cells/metal-only rewiring per diff from LEC; timing ECO upsizes/buffers paths. Constraints: spare cell availability placed upfront, routing detours. Describe a metal-fix story end-to-end if asked."
+    },
+    {
+      "title": "Multi-corner multi-mode (MCMM) sign-off: what are corners and modes?",
+      "cluster": "ASIC Flow",
+      "concepts": ["STA", "Sign-off"],
+      "difficulty": "hard",
+      "notes": "Corners = PVT + RC parasitic combinations (slow/fast/typical, cmax/cmin); modes = functional/test/dft configurations with distinct SDC. Each scenario analyzed; convergence = all pass. Discuss scenario pruning, OCV within corners, and why hold often binds at fast corner."
+    },
+    {
+      "title": "How does a lookup-table-based FFT butterfly mapping work on FPGA DSPs?",
+      "cluster": "DSP on FPGA",
+      "concepts": ["FFT", "DSP Slices"],
+      "difficulty": "hard",
+      "notes": "Radix-2²/radix-4 butterflies map complex mult to 3-4 real DSP48 mults; streaming pipelined architectures (R2²SDF) achieve 1 sample/clock with BRAM twiddle/feedback buffers. Discuss bit growth per stage, scaling/rounding (block floating), and latency vs resource trade-offs."
+    },
+    {
+      "title": "Fixed-point quantization: choosing integer/fraction widths and guarding against overflow.",
+      "cluster": "DSP on FPGA",
+      "concepts": ["Fixed Point", "Numeric Precision"],
+      "difficulty": "medium",
+      "notes": "Track word growth: multiply adds bit widths, accumulate needs guard bits = log2(N taps). Analyze SNR loss from rounding vs truncation; saturation vs wraparound modes; simulate with golden floating model comparing error histograms. MATLAB/python bit-accurate models standard practice."
+    },
+    {
+      "title": "Explain CORDIC and when you'd use it over a multiplier.",
+      "cluster": "DSP on FPGA",
+      "concepts": ["CORDIC", "Numeric Computation"],
+      "difficulty": "medium",
+      "notes": "Iterative shift-add rotations computing sin/cos/atangent/sqrt without multipliers — ideal when DSPs scarce or wide precision needed; costs N cycles latency (pipelinable). Compare accuracy/latency/resource vs polynomial approximation on DSP slices."
+    },
+    {
+      "title": "How does a systolic array work and why is it efficient?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Systolic Array", "Parallelism"],
+      "difficulty": "medium",
+      "notes": "Local neighbor-only communication, data pumped rhythmically through PEs, each performing MAC — high compute density, short wires, scalable (TPUs). Design considerations: I/O bandwidth feeding edges, latency = array depth, mapping convolutions/GEMM onto 2D arrays."
+    },
+    {
+      "title": "Explain the ready/valid handshake and deadlock avoidance rules.",
+      "cluster": "Memory & Interfaces",
+      "concepts": ["Valid Ready", "Handshake", "Deadlock"],
+      "difficulty": "medium",
+      "notes": "valid asserts data available, ready accepts; transfer when both high. Rules: payload stable while valid&&!ready; no waiting-for-ready-to-assert-valid (combinational loops/deadlock). Discuss skid buffers breaking ready combinational chains and credit alternative for longer hops."
+    },
+    {
+      "title": "Design an arbiter granting fair access when requesters have different priorities (weighted RR).",
+      "cluster": "Digital Logic & RTL",
+      "concepts": ["Arbiters", "QoS"],
+      "difficulty": "hard",
+      "notes": "Weighted round robin: deficit counters grant extra tokens per weight; or hierarchical RR (strict top, fair within). Guarantee max latency per class; combine strict-priority for realtime over WRR for bulk with starvation caps. Sketch counter update equations."
+    },
+    {
+      "title": "What is speculative execution's cost model? When does speculation hurt?",
+      "cluster": "Computer Architecture",
+      "concepts": ["Speculation", "Performance Modeling"],
+      "difficulty": "hard",
+      "notes": "Speedup = probability-weighted: gain from correct-path overlap minus flush penalty × mispredict rate. Breakeven: predictor accuracy > penalty/(penalty+gain). Energy cost squashed work; security dimension (Spectre) — speculation leaves microarchitectural traces."
+    },
+    {
+      "title": "How do hardware prefetchers work? Streamer vs stride vs ML-based.",
+      "cluster": "Computer Architecture",
+      "concepts": ["Prefetching", "Memory Hierarchy"],
+      "difficulty": "hard",
+      "notes": "Streamer detects ascending streams per page; stride trackers record deltas per PC/table entry; correlation/ML predictors learn irregular patterns. Metrics: accuracy, coverage, timeliness, pollution. Overfetch wastes bandwidth — throttling and confidence counters balance."
+    },
+    {
+      "title": "Given a waveform showing sporadic single-bit corruption on a bus, hypothesize causes and tests.",
+      "cluster": "Debugging Scenarios",
+      "concepts": ["Debugging", "Signal Integrity", "CDC"],
+      "difficulty": "hard",
+      "notes": "Candidates: marginal timing (SI/ISI), crosstalk aggressor alignment, metastability from hidden CDC, power droop events, solder/open defect. Tests: eye scan/BERT at interfaces, temperature/voltage corner sweep, aggressor-pattern stress, CDC audit of that bus, scan/logic diagnosis on repeats. Structure hypothesis→experiment→discriminate."
+    },
+    {
+      "title": "How would you bring up a new board with an FPGA: first 48 hours checklist.",
+      "cluster": "Bring-up",
+      "concepts": ["Bring-up", "Debugging"],
+      "difficulty": "medium",
+      "notes": "Pre-power checks: shorts, rail sequencing, strap pins. Power-on: rail voltages/currents, POR release, clocks toggling. Config: JTAG detect, bitstream load, DONE pin, then design-id via ILA/VIO heartbeat. Minimal smoke design before full image; document everything; keep scope/logic analyzer attached."
+    },
+    {
+      "title": "Explain a situation where you found a bug via assertion that simulation missed. Structure your general approach.",
+      "cluster": "Behavioral",
+      "concepts": ["Assertions", "Debugging", "STAR"],
+      "difficulty": "medium",
+      "notes": "STAR-format story emphasizing: invariant you encoded (protocol/state property), why random stimulus alone missed it (corner combination), assertion fired immediately pinpointing cycle, fix + regression guard. Interviewers assess systematic thinking, not the specific bug."
+    },
+    {
+      "title": "Tell me about the most complex timing closure problem you've solved.",
+      "cluster": "Behavioral",
+      "concepts": ["Timing Closure", "STAR"],
+      "difficulty": "medium",
+      "notes": "Frame: baseline slack, root causes discovered (logic depth? high fanout? cross-boundary paths?), techniques applied (pipelining, retiming, constraints cleanup, floorplan hints), verified outcome + lessons. Quantify improvements; acknowledge team contributions honestly."
+    },
+    {
+      "title": "Why hardware verification? Where do you see your career in 5 years?",
+      "cluster": "Behavioral",
+      "concepts": ["Motivation"],
+      "difficulty": "easy",
+      "notes": "Connect genuine interest (breaking systems systematically, rigor of proofs/methodology) to concrete experiences (projects, coursework). Career arc: grow from block-level to subsystem/SoC ownership, methodology/tooling contributions, mentoring. Avoid generic praise of the company; be specific about their verification challenges."
+    }
+  ]
+}
