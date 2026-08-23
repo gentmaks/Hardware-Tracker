@@ -1,0 +1,40 @@
+name: scrape-jobs
+
+on:
+  schedule:
+    # Every 4 hours, 5 minutes past the hour to avoid GitHub's top-of-hour rush.
+    - cron: "5 */4 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: scrape-jobs
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: "sqlite+libsql://${{ secrets.TURSO_DATABASE_URL }}?authToken=${{ secrets.TURSO_AUTH_TOKEN }}"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e backend/
+
+      - name: Run scraper
+        working-directory: backend
+        run: python -m scraper.runner
+
+      - name: Job count summary
+        if: always()
+        working-directory: backend
+        run: |
+          python - <<'EOF'
+          import os
+          print("Scrape finished. DB:", os.environ.get("DATABASE_URL", "").split("?")[0])
+          EOF
