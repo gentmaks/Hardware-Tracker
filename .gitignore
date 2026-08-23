@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Local data & secrets
+backend/.env
+.env
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.local
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
