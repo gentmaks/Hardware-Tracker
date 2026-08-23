@@ -1,0 +1,75 @@
+# Company registry for the scraper.
+#
+# tier 1 = prestige, tier 2 = strong, tier 3 = solid.
+# Jobs at companies with tier <= prestige_tier_cutoff are flagged is_prestige.
+#
+# Every entry below has been verified against the live board API
+# (run `python -m scraper.runner --validate` to re-check).
+#
+#   greenhouse: token              -> boards-api.greenhouse.io/v1/boards/{token}
+#   workday:    tenant, site, num  -> {tenant}.wd{num}.myworkdayjobs.com/wday/cxs/{tenant}/{site}
+#
+# TODO (need a Playwright-based adapter; portal has no public JSON API):
+#   Apple (jobs.apple.com custom), AMD (Radancy), Qualcomm, Broadcom,
+#   Marvell, Synopsys, Cadence, Texas Instruments, Citadel Securities,
+#   DRW, Two Sigma.
+
+companies:
+  # ---------------- Semis ----------------
+  - name: NVIDIA
+    tier: 1
+    source: workday
+    workday: { tenant: nvidia, site: NVIDIAExternalCareerSite, num: 5 }
+
+  - name: Intel
+    tier: 1
+    source: workday
+    workday: { tenant: intel, site: External, num: 1 }
+
+  - name: Micron
+    tier: 2
+    source: workday
+    workday: { tenant: micron, site: External, num: 1 }
+
+  - name: Analog Devices
+    tier: 2
+    source: workday
+    workday: { tenant: analogdevicesinc, site: External, num: 1 }
+
+  # ---------------- Quant / HFT ----------------
+  - name: Jane Street
+    tier: 1
+    source: greenhouse
+    greenhouse: { token: janestreet }
+
+  - name: Jump Trading
+    tier: 1
+    source: greenhouse
+    greenhouse: { token: jumptrading }
+
+  - name: Optiver
+    tier: 1
+    source: greenhouse
+    greenhouse: { token: optiverus }
+
+  - name: Hudson River Trading
+    tier: 1
+    source: greenhouse
+    greenhouse: { token: wehrtyou }
+
+  - name: Squarepoint Capital
+    tier: 2
+    source: greenhouse
+    greenhouse: { token: squarepointcapital }
+
+  - name: IMC Trading
+    tier: 2
+    source: greenhouse
+    greenhouse: { token: imc }
+
+  - name: Akuna Capital
+    tier: 2
+    source: greenhouse
+    greenhouse: { token: akunacapital }
+
+prestige_tier_cutoff: 1
