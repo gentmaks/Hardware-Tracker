@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
@@ -29,7 +29,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 @event.listens_for(Engine, "connect")
-def _set_sqlite_pragma(dbapi_connection, _connection_record):  # noqa: ANN001
+def _set_sqlite_pragma(dbapi_connection, _connection_record):
     # WAL keeps the local UI responsive while scrapers write; harmless on Turso.
     try:
         cursor = dbapi_connection.cursor()
@@ -45,7 +45,7 @@ class Base(DeclarativeBase):
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def get_db() -> "Session":

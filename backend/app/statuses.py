@@ -1,6 +1,6 @@
 """Canonical status pipeline for applications and helper utilities."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 PIPELINE: list[str] = [
     "saved",
@@ -63,4 +63,4 @@ def stage_index(status: str) -> int:
 
 
 def utcnow_iso() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)

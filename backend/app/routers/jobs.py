@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import Application, Job, StatusEvent
 from ..schemas import ApplicationOut, JobOut, JobPage
-from ..statuses import normalize_status
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 

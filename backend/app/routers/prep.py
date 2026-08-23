@@ -1,4 +1,3 @@
-from datetime import date as date_cls
 from datetime import datetime
 from zoneinfo import ZoneInfo
 

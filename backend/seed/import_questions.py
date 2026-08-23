@@ -18,10 +18,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import select  # noqa: E402
+from sqlalchemy import select
 
-from app.db import SessionLocal, init_db  # noqa: E402
-from app.models import Concept, PrepQuestion  # noqa: E402
+from app.db import SessionLocal, init_db
+from app.models import Concept, PrepQuestion
 
 DEFAULT_FILE = Path(__file__).resolve().parent / "questions.json"
 

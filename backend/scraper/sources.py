@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import UTC
 
 log = logging.getLogger("scraper")
 
@@ -67,11 +68,11 @@ async def fetch_lever(client, company: str, cfg: dict) -> list[RawJob]:
     resp.raise_for_status()
     jobs = []
     for j in resp.json():
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         created_ms = j.get("createdAt")
         posted_at = (
-            datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc) if created_ms else None
+            datetime.fromtimestamp(created_ms / 1000, tz=UTC) if created_ms else None
         )
         cats = j.get("categories") or {}
         desc = j.get("description") or ""
@@ -163,10 +164,10 @@ def parse_workday_posted_on(raw: str | None):
     """'Posted Today' / 'Posted 30+ Days Ago' -> datetime | None."""
     if not raw:
         return None
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     text = raw.removeprefix("Posted ").strip().lower()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if text == "today":
         return now
     m = __import__("re").match(r"(\d+)\+?\s*days?\s*ago", text)

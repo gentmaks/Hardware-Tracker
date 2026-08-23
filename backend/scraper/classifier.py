@@ -21,62 +21,62 @@ LEVELS = {"intern": "intern", "new_grad": "new_grad", "experienced": "experience
 # (regex, weight) — weights are additive per match; strongest match wins the category.
 CATEGORY_KEYWORDS: dict[str, list[tuple[re.Pattern, float]]] = {
     "fpga": [
-        (re.compile(r"\bfpga\b", re.I), 3.0),
-        (re.compile(r"\bverilog\b", re.I), 1.5),
-        (re.compile(r"\bvhdl\b", re.I), 1.5),
-        (re.compile(r"\bsystem\s*verilog\b", re.I), 1.2),
-        (re.compile(r"\bvivado\b|\bquartus\b", re.I), 1.0),
-        (re.compile(r"\bhigh[- ]?level synthesis\b|\bhls\b", re.I), 0.5),
+        (re.compile(r"\bfpga\b", re.IGNORECASE), 3.0),
+        (re.compile(r"\bverilog\b", re.IGNORECASE), 1.5),
+        (re.compile(r"\bvhdl\b", re.IGNORECASE), 1.5),
+        (re.compile(r"\bsystem\s*verilog\b", re.IGNORECASE), 1.2),
+        (re.compile(r"\bvivado\b|\bquartus\b", re.IGNORECASE), 1.0),
+        (re.compile(r"\bhigh[- ]?level synthesis\b|\bhls\b", re.IGNORECASE), 0.5),
     ],
     "design_verification": [
-        (re.compile(r"design verification", re.I), 3.0),
-        (re.compile(r"\bdv engineer\b|\bverification engineer\b", re.I), 3.0),
-        (re.compile(r"\buvm\b", re.I), 2.0),
-        (re.compile(r"\btestbench", re.I), 1.5),
-        (re.compile(r"\bfunctional verification\b", re.I), 2.0),
-        (re.compile(r"\bassertion[- ]based\b|\bsva\b", re.I), 1.0),
-        (re.compile(r"\bformal verification\b", re.I), 1.0),
+        (re.compile(r"design verification", re.IGNORECASE), 3.0),
+        (re.compile(r"\bdv engineer\b|\bverification engineer\b", re.IGNORECASE), 3.0),
+        (re.compile(r"\buvm\b", re.IGNORECASE), 2.0),
+        (re.compile(r"\btestbench", re.IGNORECASE), 1.5),
+        (re.compile(r"\bfunctional verification\b", re.IGNORECASE), 2.0),
+        (re.compile(r"\bassertion[- ]based\b|\bsva\b", re.IGNORECASE), 1.0),
+        (re.compile(r"\bformal verification\b", re.IGNORECASE), 1.0),
     ],
     "chip_design": [
-        (re.compile(r"\basic\b", re.I), 2.0),
-        (re.compile(r"\brtl design\b|\brtl engineer\b", re.I), 3.0),
-        (re.compile(r"\bphysical design\b", re.I), 2.0),
-        (re.compile(r"\bvlsi\b", re.I), 2.0),
-        (re.compile(r"\bmicroarchitecture\b", re.I), 1.5),
-        (re.compile(r"\bsoc design\b", re.I), 2.0),
-        (re.compile(r"\bcircuit design\b|\banalog design\b", re.I), 1.5),
-        (re.compile(r"\bstandard cell\b|\bplace and route\b|\btiming closure\b", re.I), 1.0),
+        (re.compile(r"\basic\b", re.IGNORECASE), 2.0),
+        (re.compile(r"\brtl design\b|\brtl engineer\b", re.IGNORECASE), 3.0),
+        (re.compile(r"\bphysical design\b", re.IGNORECASE), 2.0),
+        (re.compile(r"\bvlsi\b", re.IGNORECASE), 2.0),
+        (re.compile(r"\bmicroarchitecture\b", re.IGNORECASE), 1.5),
+        (re.compile(r"\bsoc design\b", re.IGNORECASE), 2.0),
+        (re.compile(r"\bcircuit design\b|\banalog design\b", re.IGNORECASE), 1.5),
+        (re.compile(r"\bstandard cell\b|\bplace and route\b|\btiming closure\b", re.IGNORECASE), 1.0),
     ],
     "hardware_other": [
-        (re.compile(r"\bhardware engineer\b", re.I), 1.5),
-        (re.compile(r"\bboard design\b|\bschematic\b|\bpcb\b", re.I), 1.0),
-        (re.compile(r"\bemulation\b|\bprototyping\b", re.I), 0.8),
+        (re.compile(r"\bhardware engineer\b", re.IGNORECASE), 1.5),
+        (re.compile(r"\bboard design\b|\bschematic\b|\bpcb\b", re.IGNORECASE), 1.0),
+        (re.compile(r"\bemulation\b|\bprototyping\b", re.IGNORECASE), 0.8),
     ],
 }
 
 LEVEL_KEYWORDS: dict[str, list[re.Pattern]] = {
     "intern": [
-        re.compile(r"\bintern(ship)?\b", re.I),
-        re.compile(r"\bco[\s-]?op\b", re.I),
-        re.compile(r"\bsummer (intern|program|project)\b", re.I),
+        re.compile(r"\bintern(ship)?\b", re.IGNORECASE),
+        re.compile(r"\bco[\s-]?op\b", re.IGNORECASE),
+        re.compile(r"\bsummer (intern|program|project)\b", re.IGNORECASE),
     ],
     "new_grad": [
-        re.compile(r"new\s*(college\s*)?grad", re.I),
-        re.compile(r"\buniversity grad\b", re.I),
-        re.compile(r"\brecent graduate\b", re.I),
-        re.compile(r"\bcampus (hiring|recruit|program)\b", re.I),
-        re.compile(r"\bearly career\b", re.I),
-        re.compile(r"\bgraduate engineer\b|\bengineer(ing)? (rotational|development) program\b", re.I),
-        re.compile(r"\bentry[\s-]level\b", re.I),
+        re.compile(r"new\s*(college\s*)?grad", re.IGNORECASE),
+        re.compile(r"\buniversity grad\b", re.IGNORECASE),
+        re.compile(r"\brecent graduate\b", re.IGNORECASE),
+        re.compile(r"\bcampus (hiring|recruit|program)\b", re.IGNORECASE),
+        re.compile(r"\bearly career\b", re.IGNORECASE),
+        re.compile(r"\bgraduate engineer\b|\bengineer(ing)? (rotational|development) program\b", re.IGNORECASE),
+        re.compile(r"\bentry[\s-]level\b", re.IGNORECASE),
     ],
     # Explicit seniority signals disqualify a posting from the new-grad feed.
     "experienced": [
-        re.compile(r"\bsenior\b", re.I),
-        re.compile(r"\bstaff\b", re.I),
-        re.compile(r"\bprincipal\b", re.I),
-        re.compile(r"\b\d{1,2}\+?\s*years?\b", re.I),
-        re.compile(r"\bmanager\b|\bdirector\b", re.I),
-        re.compile(r"\bph\.?d\.?\b", re.I),  # PhD-only reqs aren't the target either,
+        re.compile(r"\bsenior\b", re.IGNORECASE),
+        re.compile(r"\bstaff\b", re.IGNORECASE),
+        re.compile(r"\bprincipal\b", re.IGNORECASE),
+        re.compile(r"\b\d{1,2}\+?\s*years?\b", re.IGNORECASE),
+        re.compile(r"\bmanager\b|\bdirector\b", re.IGNORECASE),
+        re.compile(r"\bph\.?d\.?\b", re.IGNORECASE),  # PhD-only reqs aren't the target either,
     ],
 }
 
@@ -132,7 +132,7 @@ def extract_highlights(text: str, max_items: int = 6) -> list[str]:
     highlight_pat = re.compile(
         r"[^.!?]*?(fpga|uvm|verilog|vhdl|testbench|asic|rtl|verification|"
         r"timing|cdc|clock|soc|intern|new grad)[^.!?]*[.!?]",
-        re.I,
+        re.IGNORECASE,
     )
     seen: set[str] = set()
     out: list[str] = []

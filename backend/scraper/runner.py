@@ -15,7 +15,7 @@ import asyncio
 import logging
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -23,11 +23,11 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.db import Base, create_db_engine, init_db, utcnow  # noqa: E402
-from app.models import Job  # noqa: E402
-from scraper.classifier import Classification, classify, extract_highlights  # noqa: E402
-from scraper.dedupe import ExistingJob, is_duplicate, make_dedupe_hash  # noqa: E402
-from scraper.sources import ADAPTERS, RawJob  # noqa: E402
+from app.db import Base, create_db_engine, utcnow
+from app.models import Job
+from scraper.classifier import Classification, classify, extract_highlights
+from scraper.dedupe import ExistingJob, is_duplicate, make_dedupe_hash
+from scraper.sources import ADAPTERS, RawJob
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("scraper")
